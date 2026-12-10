@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version ist ein Git-Tag; im Plugin-Set wird der Tag gewählt.
 
+## 0.9.7 (10.12.2026)
+
+- Vorlage heißt jetzt KategorieAnzeige.twig: Set 83 lieferte nach dem Bereitstellen von 0.9.6 weiter die zwischengespeicherte Vorlage aus, die Filterkorrektur fehlte im Seitencode (wie 0.9.4)
+
 ## 0.9.6 (10.12.2026)
 
 - Filter „Größe“ auf Kategorieseiten bleibt in der Reihenfolge aus Plenty (Position der Facettenwerte: bis 20 cm, 21 - 30 cm, 31 - 45 cm, 46 - 60 cm, ab 61 cm). Bisher sortierte das Plugin jede Filterliste nach Anzahl, dadurch stand die Stufe mit den meisten Artikeln oben und „bis 20 cm“ zuletzt, auch bei Räuchermännchen und Nussknacker. Erkannt wird eine Größenliste daran, dass jeder Eintrag mit „bis“, „ab“ oder einer Zahl beginnt. Hersteller, Modell und Motiv weiter nach Anzahl.
