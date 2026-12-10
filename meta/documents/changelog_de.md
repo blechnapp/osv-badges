@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version ist ein Git-Tag; im Plugin-Set wird der Tag gewählt.
 
+## 0.9.6 (10.12.2026)
+
+- Filter „Größe“ auf Kategorieseiten bleibt in der Reihenfolge aus Plenty (Position der Facettenwerte: bis 20 cm, 21 - 30 cm, 31 - 45 cm, 46 - 60 cm, ab 61 cm). Bisher sortierte das Plugin jede Filterliste nach Anzahl, dadurch stand die Stufe mit den meisten Artikeln oben und „bis 20 cm“ zuletzt, auch bei Räuchermännchen und Nussknacker. Erkannt wird eine Größenliste daran, dass jeder Eintrag mit „bis“, „ab“ oder einer Zahl beginnt. Hersteller, Modell und Motiv weiter nach Anzahl.
+
 ## 0.9.5 (26.11.2026)
 
 - Aktionskachel verschiebt beim Laden nichts mehr: neuer Baustein „OSV Badges Aktionsplatz“ (Container `Ceres::Template.Style`) hält den Platz an Stelle 1 schon im Seitenkopf frei, die Kachel füllt ihn nur noch. Vorher am Rechner CLS bis 0,08 (2560 px), Tablet 0,05; lokal danach 0 bis 0,0002 (Kay 26.11.: Search Console)

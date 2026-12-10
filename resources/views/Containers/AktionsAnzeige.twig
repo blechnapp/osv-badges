@@ -364,14 +364,21 @@ a.osvak:hover .osvak-knopf, a.osvak-band:hover .osvak-knopf { background: #e0c47
       if (++n < 40) setTimeout(stell, 200);
     })();
   }
-  // Filter: häufigste Einträge zuerst (nur Anzeige-Reihenfolge, Ceres-Liste bleibt unberührt), Rest aufklappbar, Suchfeld bei langen Listen
+  // Filter: häufigste Einträge zuerst (nur Anzeige-Reihenfolge, Ceres-Liste bleibt unberührt), Rest aufklappbar, Suchfeld bei langen Listen.
+  // Größenstufen (bis 20 cm, 21 - 30 cm, ab 61 cm …) bleiben in der Reihenfolge aus Plenty (Position der Facettenwerte), sonst stünde die Stufe mit den meisten Artikeln oben.
+  function stufenListe(zeilen) {
+    return zeilen.length > 1 && zeilen.every(function (z) {
+      var l = z.querySelector("label"); return /^\s*(bis|ab)?\s*\d/.test(l ? l.textContent : "");
+    });
+  }
   function filterKarte(c) {
     var zeilen = [].slice.call(c.querySelectorAll(":scope > .form-check-wrapper"));
     if (!zeilen.length) return;
+    var stufen = stufenListe(zeilen);
     var liste = zeilen.map(function (z, i) {
       var b = z.querySelector(".filter-badge");
       return { z: z, n: parseInt(b ? b.textContent : "0", 10) || 0, i: i, an: !!z.querySelector("input:checked") };
-    }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+    }).sort(function (a, b) { return stufen ? a.i - b.i : (b.n - a.n || a.i - b.i); });
     var zeigen = EIN.filterSichtbar, mehr = 0;
     liste.forEach(function (e, rang) {
       if (e.z.style.order !== String(rang)) e.z.style.order = rang;
