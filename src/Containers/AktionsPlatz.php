@@ -27,12 +27,46 @@ class AktionsPlatz
         return $zeit ? date('Y-m-d', $zeit) : '';
     }
 
+    /**
+     * Lieferzusage „Kommt vor Weihnachten an“ (0.10.2): setzt html.osvk-wx-an schon im Kopf, damit der Platz unter den Kacheln
+     * vor dem ersten Zeichnen reserviert ist (am Handy sonst CLS 0,5 bis 0,8 gemessen, 14.12.2026). Datum, Uhrzeit und
+     * Lieferland prüft der Browser (Seitencache); das Skript in Kacheln.twig korrigiert die Klasse später bei Bedarf.
+     */
+    private function weihnachtenKopf(ConfigRepository $config): string
+    {
+        $an = $config->get('OSVBadges.wxAktiv', 'false');
+        if ($an === 'false' || $an === false || $an === '0' || $an === '' || $an === null) {
+            return '';
+        }
+        $bis = $this->tag((string)$config->get('OSVBadges.wxBis', ''));
+        if ($bis === '' || date('Y-m-d') > $bis) {
+            return '';
+        }
+        $uhr = trim((string)$config->get('OSVBadges.wxUhr', ''));
+        if (!preg_match('/^\d{1,2}:\d{2}$/', $uhr)) {
+            $uhr = '';
+        }
+        $laender = [];
+        foreach (explode(',', (string)$config->get('OSVBadges.wxLaender', '1')) as $teil) {
+            $id = (int)trim($teil);
+            if ($id > 0) {
+                $laender[] = $id;
+            }
+        }
+        return '<script>(function(){var b="' . $bis . '",u="' . $uhr . '",l=' . json_encode($laender) . ';'
+            . 'var d=ne' . 'w Date(),h=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(h>b)return;'
+            . 'if(h===b&&u){var m=/^(\d{1,2}):(\d{2})$/.exec(u);if(m&&d.getHours()*60+d.getMinutes()>=(+m[1])*60+(+m[2]))return;}'
+            . 'var id=0;try{id=+(window.App&&App.initialData&&App.initialData.shippingCountryId)||0}catch(x){}'
+            . 'if(l.length&&id&&l.indexOf(id)<0)return;document.documentElement.classList.add("osvk-wx-an");})();</script>';
+    }
+
     public function call(ConfigRepository $config): string
     {
+        $kopf = $this->weihnachtenKopf($config);
         /** @var Request $request */
         $request = pluginApp(Request::class);
         if ((int)$request->get('page', 1) > 1) {
-            return '';
+            return $kopf;
         }
         $heute = date('Y-m-d');
         $selektoren = [];
@@ -58,11 +92,11 @@ class AktionsPlatz
             }
         }
         if (!count($selektoren)) {
-            return '';
+            return $kopf;
         }
         $liste = implode(', ', array_unique($selektoren));
         // Tablet: allein in der Reihe, deshalb feste Höhe (gleich .osvak-li); ab 992 px streckt die Reihe den Platz auf Kartenhöhe
-        return '<style>@media (min-width: 768px) { ' . $liste . ' { content: ""; display: block; flex: 0 0 100%; max-width: 100%; height: 430px; } }'
+        return $kopf . '<style>@media (min-width: 768px) { ' . $liste . ' { content: ""; display: block; flex: 0 0 100%; max-width: 100%; height: 430px; } }'
             . ' @media (min-width: 992px) { ' . $liste . ' { flex-basis: 50%; max-width: 50%; height: auto; } }</style>';
     }
 }

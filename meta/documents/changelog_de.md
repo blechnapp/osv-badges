@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version ist ein Git-Tag; im Plugin-Set wird der Tag gewählt.
 
+## 0.10.2 (14.12.2026)
+
+- Lieferzusage ohne Seitensprünge am Handy (Messung 14.12.2026 in Set 83: CLS 0,54 Kategorie, 0,83 Sale, Live 0): der Platz unter „In den Warenkorb“ wird jetzt wie am Rechner fest reserviert, die Zeile sitzt absolut darin. Die Klasse html.osvk-wx-an setzt ein Kopf-Skript (Container Template.Style) vor dem ersten Zeichnen; das Kachel-Skript korrigiert sie bei Tageswechsel, Uhrzeit und Lieferland. Aktionskacheln (osvs-kachel) bekommen keine Zeile.
+
 ## 0.10.1 (14.12.2026)
 
 - Lieferzusage: neues Feld „Uhrzeit am letzten Tag“ (Kay 14.12.2026: 23.12. bis 8 Uhr). Mit „08:00“ verschwindet die Zeile am Bestellschluss ab 8 Uhr (Uhr des Kunden), leer = ganzer Tag.
