@@ -55,6 +55,18 @@
 .osvk-lief.osvk-vor { color: #b26a00; background: #fff3e0; font-weight: bold; }
 .osvk-lief.osvk-anfrage { color: #1f5fa8; background: #e8f0fa; }
 .osvk-lief.osvk-grau { color: #5f6673; background: #f0f1f3; }
+{% if wx %}
+/* Lieferzusage „Kommt vor Weihnachten an“ (0.10.0): Zeile ohne Kasten, dunkelblau, goldenes Geschenk; Rechner unten links unter „Zum Artikel“ (Platz fest reserviert), Handy unter „In den Warenkorb“ */
+.cmp-product-thumb .osvk-wx { display: inline-flex; align-items: center; gap: 7px; margin: 8px 14px 0; color: #0c2a5e; font-size: 14px; font-weight: normal; line-height: 1.3; }
+.cmp-product-thumb .osvk-wx svg { width: 19px; height: 19px; flex: none; color: #b8923a; }
+@media (max-width: 575.98px) { .cmp-product-thumb .osvk-wx { font-size: 16px; margin-top: 10px; } .cmp-product-thumb .osvk-wx svg { width: 22px; height: 22px; } }
+/* Rechner: solange die Zusage läuft (html.osvk-wx-an), bekommen alle Kacheln den Platz, damit „Zum Artikel“ in jeder Reihe auf einer Höhe bleibt; die Zeile selbst nur bei „Sofort versandfertig“ */
+@media (min-width: 992px) {
+  .cmp-product-thumb .osvk-wx { position: absolute; left: 14px; bottom: 14px; margin: 0; }
+  html.osvk-wx-an .cmp-product-thumb .osvk-zum { bottom: 46px; }
+  html.osvk-wx-an .cmp-product-thumb:not(.osvs-kachel), html.osvk-wx-an .cmp-product-thumb.osvk-voll:has(> .osvk-zum) { padding-bottom: 94px !important; }
+}
+{% endif %}
 {% if filter %}
 /* Filter auf Kategorieseiten: schlanke Liste ohne Kästen, Trennlinien, häufigste Einträge zuerst, Rest aufklappbar */
 .widget-filter-base .card { display: flex !important; flex-direction: column; height: auto !important; max-height: none !important; overflow: visible !important; border: 0 !important; border-bottom: 1px solid #e6e9ef !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; padding: 18px 2px 14px 2px !important; margin: 0 !important; }
@@ -314,6 +326,31 @@ a.osvak:hover .osvak-knopf, a.osvak-band:hover .osvak-knopf { background: #e0c47
     var pfeil = document.createElement("i"); pfeil.className = "fa fa-arrow-right"; pfeil.setAttribute("aria-hidden", "true"); a.appendChild(pfeil);
     k.appendChild(a);
   }
+  // Lieferzusage „Kommt vor Weihnachten an“: nur bei „Sofort versandfertig“, bis zum Bestellschluss (Kalendertag im Browser), nur für die eingestellten Lieferländer.
+  // Lieferland: steht in den Seitendaten (App.initialData.shippingCountryId, Standard 1 = Deutschland; nach Anmeldung die Lieferadresse); der Ceres-Speicher wird nur gelesen.
+  var WX = EIN.wx || null;
+  var WX_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 7h-2.2A3 3 0 0 0 13 3.4L12 4.6 11 3.4A3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM9 5a1 1 0 0 1 1.7-.7L11.6 5H9zm6 0h-2.6l.9-.7A1 1 0 0 1 15 5zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg>';
+  function lieferland() {
+    var id = 0;
+    try { id = +(window.App && App.initialData && App.initialData.shippingCountryId) || 0; } catch (x) { }
+    if (!id) { try { var st = window.vueApp && window.vueApp.$store && window.vueApp.$store.state; id = +(st && st.localization && st.localization.shippingCountryId) || 0; } catch (x) { } }
+    return id;
+  }
+  function wxAktiv() {
+    if (!WX || !WX.an) return false;
+    var land = lieferland();
+    return heute() <= WX.bis && (!WX.l.length || WX.l.indexOf(land) >= 0);
+  }
+  window.OSVBadgesWeihnachten = { einstellung: WX, lieferland: lieferland, aktiv: wxAktiv };
+  function weihnacht(k, an) {
+    var z = k.querySelector(".osvk-lief"), alt = k.querySelector(":scope > .osvk-wx");
+    var soll = an && z && z.classList.contains("osvk-sofort");
+    if (!soll) { if (alt) alt.parentNode.removeChild(alt); return; }
+    if (alt) return;
+    alt = document.createElement("span"); alt.className = "osvk-wx"; alt.innerHTML = WX_SVG;
+    alt.appendChild(document.createTextNode(WX.t));
+    k.appendChild(alt);
+  }
   function sterne(k) {
     var s = k.querySelector(".feedback-stars-average"), o = k.querySelector(".feedback-stars-overlay-wrap");
     if (s && o) s.classList.toggle("osvk-leer", parseFloat(o.style.width || "0") === 0);
@@ -422,10 +459,12 @@ a.osvak:hover .osvak-knopf, a.osvak-band:hover .osvak-knopf { background: #e0c47
     });
   }
   function alle() {
-    var daten = EIN.liefer ? kachelDaten() : null;
+    var daten = EIN.liefer ? kachelDaten() : null, wxAn = WX ? wxAktiv() : false;
+    if (document.documentElement.classList.contains("osvk-wx-an") !== wxAn) document.documentElement.classList.toggle("osvk-wx-an", wxAn);
     [].forEach.call(document.querySelectorAll("article.cmp-product-thumb"), function (k) {
       if (EIN.sparen || GUT.length) { try { kachel(k); } catch (x) { /* Kachel bleibt wie sie ist */ } }
       if (daten) { try { liefer(k, daten); } catch (x) { } }
+      if (WX) { try { weihnacht(k, wxAn); } catch (x) { } }
       try { sterne(k); } catch (x) { }
       if (EIN.zum) { try { zumArtikel(k); } catch (x) { } }
     });

@@ -294,6 +294,30 @@ class BadgeScript
         return $liste;
     }
 
+    /**
+     * Lieferzusage „Kommt vor Weihnachten an“ (Kay 14.12.2026): Zeile unter dem Button auf Kacheln mit „Sofort versandfertig“,
+     * bis zum Bestellschluss (Kalendertag im Browser, wegen Seitencache) und nur für die genannten Lieferländer (1 = Deutschland).
+     * Dieselben Werte stehen im Plugin OSV Artikelseite für den Kasten auf der Artikelseite.
+     */
+    private function weihnachten(ConfigRepository $config): array
+    {
+        $bis = $this->tag((string)$config->get('OSVBadges.wxBis', ''));
+        $laender = [];
+        foreach (explode(',', (string)$config->get('OSVBadges.wxLaender', '1')) as $teil) {
+            $id = (int)trim($teil);
+            if ($id > 0 && !in_array($id, $laender, true)) {
+                $laender[] = $id;
+            }
+        }
+        $text = trim((string)$config->get('OSVBadges.wxText', ''));
+        return [
+            'an' => $this->an($config, 'wxAktiv', 'false') && $bis !== '',
+            'bis' => $bis,
+            't' => $text !== '' ? $text : 'Kommt vor Weihnachten an',
+            'l' => $laender,
+        ];
+    }
+
     private function feld(ConfigRepository $config, string $p, string $feld): string
     {
         return trim((string)$config->get($p . $feld, ''));
@@ -315,7 +339,8 @@ class BadgeScript
         $gutscheine = $this->gutscheine((string)$config->get('OSVBadges.gutscheinIds', ''), $diagnose);
         $aktionDiagnose = [];
         $aktionen = $this->aktionen($config, $aktionDiagnose);
-        if (!$sparen && !$kachel && !$liefer && !$filter && !count($gutscheine) && !count($aktionen)) {
+        $wx = $this->weihnachten($config);
+        if (!$sparen && !$kachel && !$liefer && !$filter && !count($gutscheine) && !count($aktionen) && !$wx['an']) {
             return '';
         }
         $grenze = (float)str_replace(',', '.', (string)$config->get('OSVBadges.sparenGrenze', '100'));
@@ -326,10 +351,11 @@ class BadgeScript
         $textEuro = trim((string)$config->get('OSVBadges.sparenTextEuro', ''));
         $textVor = trim((string)$config->get('OSVBadges.lieferTextVor', ''));
         $zeileGutschein = trim((string)$config->get('OSVBadges.gutscheinZeile', ''));
-        return $twig->render('OSVBadges::Containers.KategorieAnzeige', [
+        return $twig->render('OSVBadges::Containers.Kacheln', [
             'kachel' => $kachel,
             'aktionen' => count($aktionen) > 0,
             'filter' => $filter,
+            'wx' => $wx['an'],
             'einstellungJson' => json_encode([
                 'sparen' => $sparen,
                 'liefer' => $liefer,
@@ -346,6 +372,7 @@ class BadgeScript
                 'gutscheinDiagnose' => $diagnose,
                 'aktionen' => $aktionen,
                 'aktionDiagnose' => $aktionDiagnose,
+                'wx' => $wx,
                 'zeileGutschein' => $zeileGutschein !== '' ? $zeileGutschein : 'Gilt bis {ende}, nicht mit anderen Gutscheinen kombinierbar.',
             ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
         ]);

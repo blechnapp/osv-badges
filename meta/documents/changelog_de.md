@@ -2,6 +2,11 @@
 
 Neueste Version oben. Jede Version ist ein Git-Tag; im Plugin-Set wird der Tag gewählt.
 
+## 0.10.0 (14.12.2026)
+
+- Lieferzusage „Kommt vor Weihnachten an“ (Kay/Lisa 12.–14.12.2026): Zeile ohne Kasten in Dunkelblau mit goldenem Geschenk auf jeder Kachel mit „Sofort versandfertig“, am Rechner unten links unter „Zum Artikel“ (Kachel 32 px höher, Platz fest reserviert), am Handy unter „In den Warenkorb“ (16 px). Nur bis zum Bestellschluss aus der Konfiguration (danach verschwindet sie von selbst) und nur für die eingestellten Lieferländer (vorbelegt 1 = Deutschland; Lieferland aus den Seitendaten, nach Anmeldung die Lieferadresse). Neues Menü „Lieferzusage“: an/aus, Bestellschluss, Text, Lieferländer. Dieselben Werte gehören in OSV Artikelseite 0.4.0 (Kasten auf der Artikelseite). Vorbelegt aus, bis Kay das Datum setzt.
+- Vorlage heißt jetzt Kacheln.twig (Vorlagen-Cache, wie 0.9.4 und 0.9.7)
+
 ## 0.9.7 (10.12.2026)
 
 - Vorlage heißt jetzt KategorieAnzeige.twig: Set 83 lieferte nach dem Bereitstellen von 0.9.6 weiter die zwischengespeicherte Vorlage aus, die Filterkorrektur fehlte im Seitencode (wie 0.9.4)
