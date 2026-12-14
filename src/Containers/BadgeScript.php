@@ -310,9 +310,14 @@ class BadgeScript
             }
         }
         $text = trim((string)$config->get('OSVBadges.wxText', ''));
+        $uhr = trim((string)$config->get('OSVBadges.wxUhr', ''));
+        if (!preg_match('/^\d{1,2}:\d{2}$/', $uhr)) {
+            $uhr = '';
+        }
         return [
             'an' => $this->an($config, 'wxAktiv', 'false') && $bis !== '',
             'bis' => $bis,
+            'uhr' => $uhr,
             't' => $text !== '' ? $text : 'Kommt vor Weihnachten an',
             'l' => $laender,
         ];

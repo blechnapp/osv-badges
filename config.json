@@ -532,6 +532,14 @@
             "defaultValue": ""
           }
         },
+        "wxUhr": {
+          "type": "text",
+          "required": false,
+          "label": "Uhrzeit am letzten Tag (HH:MM, z. B. 08:00), ab der die Zeile verschwindet; leer = ganzer Tag",
+          "options": {
+            "defaultValue": ""
+          }
+        },
         "wxText": {
           "type": "text",
           "required": false,

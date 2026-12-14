@@ -338,8 +338,13 @@ a.osvak:hover .osvak-knopf, a.osvak-band:hover .osvak-knopf { background: #e0c47
   }
   function wxAktiv() {
     if (!WX || !WX.an) return false;
-    var land = lieferland();
-    return heute() <= WX.bis && (!WX.l.length || WX.l.indexOf(land) >= 0);
+    var land = lieferland(), h = heute();
+    if (h > WX.bis) return false;
+    if (h === WX.bis && WX.uhr) {   // letzter Tag: nur bis zur eingestellten Uhrzeit (Uhr des Kunden)
+      var m = /^(\d{1,2}):(\d{2})$/.exec(WX.uhr), d = new Date();
+      if (m && d.getHours() * 60 + d.getMinutes() >= (+m[1]) * 60 + (+m[2])) return false;
+    }
+    return !WX.l.length || WX.l.indexOf(land) >= 0;
   }
   window.OSVBadgesWeihnachten = { einstellung: WX, lieferland: lieferland, aktiv: wxAktiv };
   function weihnacht(k, an) {

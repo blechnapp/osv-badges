@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version ist ein Git-Tag; im Plugin-Set wird der Tag gewählt.
 
+## 0.10.1 (14.12.2026)
+
+- Lieferzusage: neues Feld „Uhrzeit am letzten Tag“ (Kay 14.12.2026: 23.12. bis 8 Uhr). Mit „08:00“ verschwindet die Zeile am Bestellschluss ab 8 Uhr (Uhr des Kunden), leer = ganzer Tag.
+
 ## 0.10.0 (14.12.2026)
 
 - Lieferzusage „Kommt vor Weihnachten an“ (Kay/Lisa 12.–14.12.2026): Zeile ohne Kasten in Dunkelblau mit goldenem Geschenk auf jeder Kachel mit „Sofort versandfertig“, am Rechner unten links unter „Zum Artikel“ (Kachel 32 px höher, Platz fest reserviert), am Handy unter „In den Warenkorb“ (16 px). Nur bis zum Bestellschluss aus der Konfiguration (danach verschwindet sie von selbst) und nur für die eingestellten Lieferländer (vorbelegt 1 = Deutschland; Lieferland aus den Seitendaten, nach Anmeldung die Lieferadresse). Neues Menü „Lieferzusage“: an/aus, Bestellschluss, Text, Lieferländer. Dieselben Werte gehören in OSV Artikelseite 0.4.0 (Kasten auf der Artikelseite). Vorbelegt aus, bis Kay das Datum setzt.
