@@ -356,7 +356,7 @@ class BadgeScript
         $textEuro = trim((string)$config->get('OSVBadges.sparenTextEuro', ''));
         $textVor = trim((string)$config->get('OSVBadges.lieferTextVor', ''));
         $zeileGutschein = trim((string)$config->get('OSVBadges.gutscheinZeile', ''));
-        return $twig->render('OSVBadges::Containers.Kacheln', [
+        return $twig->render('OSVBadges::Containers.Kachelanzeige', [
             'kachel' => $kachel,
             'aktionen' => count($aktionen) > 0,
             'filter' => $filter,
